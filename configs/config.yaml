@@ -1,0 +1,66 @@
+# Neuro-Structural Intelligence Framework — Configuration
+# Brain Tumour Classification from Multi-Sequence MRI
+
+data:
+  dataset: "BraTS2020"       # Kaggle: https://www.kaggle.com/datasets/awsaf49/brats20-dataset-training-validation
+  sequences: ["flair", "t1", "t1ce", "t2"]
+  num_classes: 4             # 0: No Tumour, 1: Meningioma, 2: Glioma, 3: Pituitary
+  image_size: 224
+  slices_per_volume: 10      # Central 10 axial slices per patient
+  train_split: 0.70
+  val_split: 0.15
+  test_split: 0.15
+  preprocessing:
+    skull_strip: true
+    intensity_normalize: "z_score"    # z-score per sequence
+    clahe: true                        # Contrast-limited adaptive histogram equalisation
+  augmentation:
+    horizontal_flip: true
+    random_crop: true
+    elastic_deform: true
+    mixup_alpha: 0.2
+    cutmix_alpha: 1.0
+    sequence_dropout_prob: 0.1        # Randomly drop one MRI sequence
+
+model:
+  backbone: "resnet50"       # Alternatives: densenet121, efficientnet_b3
+  pretrained: true
+  fusion: "channel_concat"   # How to fuse 4 MRI sequences
+  attention: "cbam"          # CBAM spatial + channel attention
+  dropout: 0.4
+  num_classes: 4
+
+training:
+  epochs: 60
+  batch_size: 8
+  learning_rate: 3.0e-4
+  weight_decay: 1.0e-4
+  scheduler: "one_cycle"
+  max_lr: 1.0e-3
+  early_stopping_patience: 15
+  label_smoothing: 0.1
+  mixup: true
+  cutmix: true
+  gradient_clip: 1.0
+
+ablation:
+  run_ablation: true
+  variants:
+    - name: "no_skull_strip"
+      preprocessing: {skull_strip: false}
+    - name: "single_sequence_flair"
+      sequences: ["flair"]
+    - name: "no_attention"
+      model: {attention: null}
+    - name: "no_augmentation"
+      augmentation: {}
+
+evaluation:
+  metrics: ["accuracy", "f1_macro", "precision", "recall", "roc_auc", "cohen_kappa"]
+  per_class_metrics: true
+
+paths:
+  data_dir: "data/"
+  checkpoint_dir: "results/checkpoints/"
+  figures_dir: "results/figures/"
+  metrics_dir: "results/metrics/"

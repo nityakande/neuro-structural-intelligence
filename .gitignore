@@ -1,0 +1,26 @@
+# Data
+data/raw/
+data/processed/
+*.zip
+*.tar.gz
+
+# Model weights
+results/checkpoints/
+*.pth
+*.bin
+*.pt
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+venv/
+*.egg-info/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Misc
+.DS_Store
+wandb/
